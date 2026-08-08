@@ -1,0 +1,69 @@
+local Players    = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local lp = Players.LocalPlayer
+
+local COOLDOWN_KEYS = {
+    "Cooldown",
+    "SpikeCooldown",
+    "JumpCooldown",
+    "HitCooldown",
+    "BumpCooldown",
+    "ServeCooldown",
+    "SpikeCD",
+    "JumpCD",
+    "HitCD",
+    "ActionCooldown",
+    "AbilityCooldown",
+}
+
+local COOLDOWNPATTERNS = {
+    "cool",
+    "spike",
+    "jump",
+    "hit",
+    "bump",
+    "serve",
+    "delay",
+    "cd",
+}
+
+local function matchesCooldown(name)
+    local ln = name:lower()
+    for , pattern in ipairs(COOLDOWNPATTERNS) do
+        if ln:match(pattern) then return true end
+    end
+    return false
+end
+
+local function wipeAttributes(obj)
+    for , key in ipairs(COOLDOWNKEYS) do
+        if obj:GetAttribute(key) ~= nil then
+            pcall(function() obj:SetAttribute(key, 0) end)
+        end
+    end
+end
+
+local function wipeValues(container)
+    for , obj in ipairs(container:GetDescendants()) do
+        if obj:IsA("NumberValue") or obj:IsA("IntValue") then
+            if matchesCooldown(obj.Name) then
+                pcall(function() obj.Value = 0 end)
+            end
+        end
+    end
+end
+
+RunService.Heartbeat:Connect(function()
+    local c = lp.Character
+    if not c then return end
+
+    wipeAttributes(c)
+    wipeAttributes(lp)
+    wipeValues(c)
+    wipeValues(lp.PlayerGui)
+end)
+
+lp.CharacterAdded:Connect(function() end)
+
+print("[VBL] No Cooldown active — Matcha clean build")
